@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Métro de Paris</title>
 <meta name="description" content="Apprendre les stations du métro de Paris sur une vraie carte, ligne par ligne.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -49,10 +49,42 @@ label.ck{display:flex;gap:10px;align-items:center;min-height:44px}label.ck input
 #map{position:relative;height:100dvh;background:var(--land)}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #zoom{position:absolute;right:14px;top:14px;display:grid;gap:6px}#zoom button{width:44px;height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);font-size:22px;line-height:1;display:grid;place-items:center}
 #src{position:absolute;right:0;bottom:0;background:var(--bg);color:var(--soft);font-size:13px;padding:2px 8px}
-@media(max-width:760px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:42dvh minmax(0,1fr)}#map{height:auto;order:-1}#panel{height:auto;border:0}header{padding:8px 16px 0}h1{font-size:22px;margin-bottom:4px}#lines{flex-wrap:nowrap;overflow-x:auto;padding:10px 16px}#body{padding:12px 16px}#src{font-size:11px}.plate{margin-block:8px 10px;padding:10px;font-size:21px}}
+.mo{display:none}
+@media(max-width:760px){
+body{display:block;--nav:calc(58px + env(safe-area-inset-bottom));--top:calc(52px + env(safe-area-inset-top))}
+.mo{display:initial}.de{display:none}
+#map{position:fixed;inset:0;height:auto}
+#panel{position:fixed;z-index:2;left:0;right:0;bottom:var(--nav);height:var(--sh,72px);border:0;background:var(--bg);border-radius:18px 18px 0 0;border-top:1px solid var(--rule);box-shadow:0 -4px 18px #141b3c26;transition:height .25s ease-out;overflow:hidden}
+#panel.drag{transition:none}
+header{position:fixed;z-index:3;left:0;right:0;bottom:0;height:var(--nav);padding:0 8px env(safe-area-inset-bottom);background:var(--bg);border-top:1px solid var(--rule)}h1{display:none}
+.tabs{height:58px}.tabs button,.tabs button[aria-pressed=true]{background:none;color:var(--soft);font-size:13px;padding:0;border-radius:8px}.tabs button[aria-pressed=true]{color:light-dark(#1d2f86,#a9b8ff);font-weight:700}
+.tabs svg{display:block;margin:0 auto 2px}
+#grab{display:flex;align-items:center;gap:10px;flex:none;height:72px;width:100%;border:0;background:none;padding:14px 18px 6px;text-align:left;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+#grab::before{content:"";position:absolute;top:8px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--rule)}
+#grab .t{flex:1;font-weight:700;font-size:18px;line-height:1.15}#grab small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+#grab .ch{transition:transform .25s;color:var(--soft)}#panel.open .ch{transform:rotate(180deg)}
+#lines{flex:none;flex-wrap:nowrap;overflow-x:auto;padding:8px 18px 12px}#body{padding:14px 18px 24px;overscroll-behavior:contain}
+.expl #body>h2{display:none}
+#zi,#zo{display:none!important}#zoom{top:auto;bottom:calc(var(--cov,130px) + 12px);right:12px}#src{top:env(safe-area-inset-top);left:0;right:auto;bottom:auto;font-size:11px;opacity:.85}
+.full #panel{top:0;height:auto;border-radius:0;border:0;padding-top:env(safe-area-inset-top)}.full #grab{display:none}.full #lines{flex-wrap:wrap;border:0;padding-top:4px}.full.prog #lines{display:none}
+.full #ttl{display:block;font-size:30px;line-height:1.05;font-weight:700;padding:20px 18px 10px;margin:0}
+.game{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;border:2px solid var(--rule);border-radius:12px;background:var(--bg);padding:10px 14px;margin-bottom:10px;text-align:left;font-weight:700;font-size:17px;line-height:1.2}.game small{display:block;font-weight:400;font-size:14px;color:var(--soft);margin-top:2px}.game svg{flex:none;color:light-dark(#1d2f86,#a9b8ff)}.game:active{background:var(--tint)}
+.play header,.play #lines,.play #grab{display:none}
+.play #panel{bottom:0;height:auto;max-height:70%;transition:none}.play #body{padding:16px 16px calc(14px + env(safe-area-inset-bottom))}
+#bar{display:none}.play #bar{display:flex;align-items:center;gap:10px;position:fixed;z-index:3;top:0;left:0;right:0;height:var(--top);padding:env(safe-area-inset-top) 16px 0 4px;background:var(--blue);color:#fff}
+#quit{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;flex:none}#bar .bar{flex:1;margin:0;background:#5463ad}#bar .bar i{background:#fff;transition:width .25s}
+.play #src{top:var(--top)}
+.play .opts{grid-template-columns:1fr 1fr}.play .opts button{min-height:54px;text-align:center}
+.play .q{text-align:center;font-weight:600;margin:0 0 10px}.play .plate{margin:4px 3px 10px;padding:12px;font-size:23px}.play #fb{margin:8px 0 0;text-align:center}.play .act{margin-top:8px}.play .row.c{justify-content:center;margin-top:4px}
+.play.rec #panel{bottom:auto;top:var(--top);border-radius:0 0 18px 18px;border:0;box-shadow:0 4px 18px #141b3c26}.play.rec #src{top:auto;bottom:0}.play.rec #body{padding-bottom:14px}
+.end{text-align:center}.end .big{font-size:52px;font-weight:700;line-height:1.05}.end ul{list-style:none;margin:14px 0 4px;padding:0;text-align:left}.end li{display:flex;gap:8px;align-items:center;min-height:38px;border-top:1px solid var(--rule)}.end li b{flex:1;font-weight:600}
+}
+@media(min-width:761px){#grab,#bar,#ttl{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<section id="panel"><header><h1>Métro de Paris</h1><div class="tabs"><button id="tabE">Explorer</button><button id="tabQ">S’entraîner</button><button id="tabP">Progrès</button></div></header>
-<div id="lines"></div><div id="body"></div></section>
+<section id="panel"><header><h1>Métro de Paris</h1><div class="tabs"><button id="tabE"><svg class="mo" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>Explorer</button><button id="tabQ"><svg class="mo" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><span class="de">S’entraîner</span><span class="mo">Jouer</span></button><button id="tabP"><svg class="mo" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M12 20V4M20 20v-6"/></svg>Progrès</button></div></header>
+<button id="grab" aria-expanded="false"></button><h2 id="ttl" hidden></h2><div id="lines"></div><div id="body"></div></section>
+<div id="bar"><button id="quit" aria-label="Quitter le jeu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button><span id="bl"></span><span class="bar"><i id="bp"></i></span><b id="bn"></b></div>
 <main id="map"><canvas id="cv" role="img" aria-label="Carte du métro de Paris"></canvas>
 <div id="zoom"><button id="zi" aria-label="Zoomer">+</button><button id="zo" aria-label="Dézoomer">−</button><button id="zf" aria-label="Recadrer"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 6V1h5M12 1h5v5M17 12v5h-5M6 17H1v-5"/></svg></button></div>
 <div id="src">Île-de-France Mobilités, Paris Data, © OpenStreetMap</div></main>
@@ -71,6 +103,19 @@ const save=()=>{try{localStorage.setItem('metro-paris',JSON.stringify(mem))}catc
 const key=(m,s,l)=>m+':'+(m==='next'?l+':':'')+S[s].n;
 const pct=id=>{const a=stops(id);return Math.round(100*a.reduce((t,s)=>t+(mem[key('where',s)]>1)+(mem[key('name',s)]>1),0)/(2*a.length))};
 let tab='E',line=null,sel=null,hide=false,shown=new Set(),mode='where',q=null,good=0,tot=0,run=0,timer=0,last=[],found=new Set(),given=false,hover=null;
+// Téléphone : panneau à trois hauteurs, et parties courtes en plein écran
+const mq=matchMedia('(max-width:760px)');let mob=mq.matches,playing=false,sheet='low',ins={t:0,b:0},touched=false,round=null;
+const sheetH=s=>s==='low'?72:s==='mid'?Math.round(innerHeight*.48):innerHeight-$('panel').parentNode.querySelector('header').offsetHeight-Math.max(40,innerHeight*.07);
+function layout(){const b=document.body.classList,on=(c,v)=>b.toggle(c,mob&&!!v);
+ on('expl',tab==='E');on('full',tab==='P'||tab==='Q'&&!playing);on('prog',tab==='P');on('play',tab==='Q'&&playing);on('rec',tab==='Q'&&playing&&mode==='recite');
+ $('ttl').hidden=!b.contains('full');$('ttl').textContent=tab==='P'?'Progrès':'Choisis un jeu';
+ if(!mob){ins={t:0,b:0};$('panel').style.removeProperty('--sh');return}
+ $('panel').style.setProperty('--sh',sheetH(sheet)+'px');$('panel').classList.toggle('open',sheet!=='low');$('grab').setAttribute('aria-expanded',sheet!=='low');
+ const nav=document.querySelector('header').offsetHeight,p=$('panel').getBoundingClientRect();
+ if(tab==='E')ins={t:0,b:nav+sheetH(sheet==='high'?'mid':sheet)};
+ else if(playing){const top=$('bar').offsetHeight;ins=mode==='recite'?{t:p.bottom,b:0}:{t:top,b:innerHeight-p.top}}else ins={t:0,b:nav};
+ $('map').style.setProperty('--cov',ins.b+'px')}
+function snap(s){sheet=s;layout();if(sel!=null)see(sel);else if(!touched)fit();else draw()}
 
 /* ---------- carte ---------- */
 const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,k=.05,ox=0,oy=0,raf=0;
@@ -81,9 +126,9 @@ const draw=()=>{raf||(raf=requestAnimationFrame(()=>{raf=0;paint()}))};
 function path(p,close){cx.beginPath();p.forEach((a,i)=>i?cx.lineTo(sx(a),sy(a)):cx.moveTo(sx(a),sy(a)));close&&cx.closePath()}
 function fit(){const a=stops(line).map(pos),x=a.map(p=>p[0]),y=a.map(p=>p[1]);let x0=Math.min(...x),x1=Math.max(...x),y0=Math.min(...y),y1=Math.max(...y);
  if(!line){x0=-9000;x1=8000;y0=-7000;y1=6500}
- const m=Math.min(70,W*.12);k=Math.min((W-2*m)/(x1-x0||1),(H-2*m)/(y1-y0||1),.35);ox=W/2-(x0+x1)/2*k;oy=H/2-(y0+y1)/2*k;draw()}
-function see(s,z){const p=pos(s);if(z&&k<z){k=z;ox=W/2-p[0]*k;oy=H/2-p[1]*k}const x=sx(p),y=sy(p);if(x<50||x>W-70||y<50||y>H-50){ox+=W/2-x;oy+=H/2-y}draw()}
-function zoom(f,x=W/2,y=H/2){const n=Math.min(1.2,Math.max(.012,k*f));ox=x-(x-ox)*n/k;oy=y-(y-oy)*n/k;k=n;draw()}
+ touched=false;const m=Math.min(70,W*.12),h=H-ins.t-ins.b;k=Math.max(.012,Math.min((W-2*m)/(x1-x0||1),(h-(mob?56:2*m))/(y1-y0||1),.35));ox=W/2-(x0+x1)/2*k;oy=ins.t+h/2-(y0+y1)/2*k;draw()}
+function see(s,z){const p=pos(s);const my=(H+ins.t-ins.b)/2;if(z&&k<z){k=z;ox=W/2-p[0]*k;oy=my-p[1]*k}const x=sx(p),y=sy(p);if(x<50||x>W-70||y<50+ins.t||y>H-50-ins.b){ox+=W/2-x;oy+=my-y}draw()}
+function zoom(f,x=W/2,y=(H+ins.t-ins.b)/2){touched=true;const n=Math.min(1.2,Math.max(.012,k*f));ox=x-(x-ox)*n/k;oy=y-(y-oy)*n/k;k=n;draw()}
 function marks(){ // stations à mettre en évidence et noms autorisés
  const m=new Map(),lab=new Set();
  if(tab!=='Q'){if(!hide)stops(line).forEach(s=>lab.add(s));else shown.forEach(s=>lab.add(s));if(sel!=null){m.set(sel,'ink');lab.add(sel)}if(hover!=null&&!hide)lab.add(hover)}
@@ -103,16 +148,16 @@ function paint(){const d=devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);cx.fil
   if(line||mk)box.push([x-r,y-r,x+r,y+r])}
  cx.textAlign='left';const q0=line?1:9;
  const pri=s=>(m.has(s)?100:0)+(s===hover?90:0)+Object.keys(S[s].l).length;
- for(const s of[...lab].sort((a,b)=>pri(b)-pri(a))){const p=pos(s),x=sx(p),y=sy(p);if(x<0||y<0||x>W||y>H)continue;const big=pri(s)>=90,f=big?17:14;cx.font=`${big?700:600} ${f}px Cabin,sans-serif`;const w=cx.measureText(S[s].n).width,g=big?17:10;
+ for(const s of[...lab].sort((a,b)=>pri(b)-pri(a))){const p=pos(s),x=sx(p),y=sy(p);if(x<0||y<ins.t||x>W||y>H-ins.b)continue;const big=pri(s)>=90,f=big?17:14;cx.font=`${big?700:600} ${f}px Cabin,sans-serif`;const w=cx.measureText(S[s].n).width,g=big?17:10;
   const c=[[x+g,y],[x-g-w,y],[x-w/2,y-g-7],[x-w/2,y+g+7],[x+g-3,y-12],[x+g-3,y+12],[x-g-w+3,y-12],[x-g-w+3,y+12]];
-  let o=c.find(([a,b])=>a>3&&a+w<W-3&&b>10&&b<H-10&&!box.some(z=>a<z[2]+q0&&a+w>z[0]-q0&&b-f/2<z[3]+q0/3&&b+f/2>z[1]-q0/3));if(!o){if(!big)continue;o=c.find(([a])=>a>3&&a+w<W-3)||[Math.max(3,Math.min(W-w-3,x-w/2)),y+24]}
+  let o=c.find(([a,b])=>a>3&&a+w<W-3&&b>10+ins.t&&b<H-10-ins.b&&!box.some(z=>a<z[2]+q0&&a+w>z[0]-q0&&b-f/2<z[3]+q0/3&&b+f/2>z[1]-q0/3));if(!o){if(!big)continue;o=c.find(([a])=>a>3&&a+w<W-3)||[Math.max(3,Math.min(W-w-3,x-w/2)),y+24]}
   box.push([o[0],o[1]-f/2,o[0]+w,o[1]+f/2]);cx.lineWidth=4;cx.strokeStyle=C.bg;cx.strokeText(S[s].n,...o);cx.fillStyle=m.get(s)==='ok'?C.ok:m.get(s)==='ko'?C.ko:C.ink;cx.fillText(S[s].n,...o)}
  if(k>.14){cx.font='italic 600 13px Cabin,sans-serif';cx.fillStyle=C.soft;cx.textAlign='center';for(const[t,p]of isles){const w=cx.measureText(t).width/2,x=sx(p),y=sy(p);if(!box.some(z=>x-w<z[2]&&x+w>z[0]&&y-7<z[3]&&y+7>z[1]))cx.fillText(t,x,y)}}}
 function hit(x,y,d=24){let b=null;for(const s of stops(line)){const p=pos(s),e=Math.hypot(sx(p)-x,sy(p)-y);if(e<d){d=e;b=s}}return b}
 const pt=new Map();let moved=0;const xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);if(!pt.size)moved=0;pt.set(e.pointerId,xy(e))};
 cv.onpointermove=e=>{const n=xy(e),o=pt.get(e.pointerId);if(!o){const h=hit(...n,16);if(h!==hover&&e.pointerType==='mouse'){hover=h;cv.style.cursor=h!=null?'pointer':'grab';if(tab!=='Q')draw()}return}
- if(pt.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>5){ox+=n[0]-o[0];oy+=n[1]-o[1];draw()}}
+ if(pt.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>5){touched=true;ox+=n[0]-o[0];oy+=n[1]-o[1];draw()}}
  else{moved=99;const t=[...pt].find(a=>a[0]!==e.pointerId)[1],a=Math.hypot(o[0]-t[0],o[1]-t[1]),b=Math.hypot(n[0]-t[0],n[1]-t[1]);ox+=(n[0]-o[0])/2;oy+=(n[1]-o[1])/2;zoom(b/(a||1),(n[0]+t[0])/2,(n[1]+t[1])/2)}
  pt.set(e.pointerId,n)};
 cv.onpointerup=e=>{const had=pt.delete(e.pointerId);if(had&&!pt.size&&moved<=5)tap(...xy(e))};cv.onpointercancel=e=>pt.delete(e.pointerId);
@@ -121,9 +166,9 @@ function tap(x,y){const s=hit(x,y);if(tab==='Q'){if(mode==='where'&&q&&!q.done&&
 $('zi').onclick=()=>zoom(1.5);$('zo').onclick=()=>zoom(1/1.5);$('zf').onclick=fit;
 
 /* ---------- panneau ---------- */
-function pickS(s,go){sel=s;shown.add(s);if(tab==='P')tab='E';render();if(go)see(s,line?0:.12);const o=document.querySelector('ol .on');o&&!go&&o.scrollIntoView({block:'nearest'});draw()}
-function setLine(id){line=id;$('body').scrollTop=0;sel=null;shown.clear();found.clear();given=false;last=[];if(tab==='P')tab='E';fit();if(tab==='Q')start();else render()}
-function setTab(t){tab=t;$('body').scrollTop=0;clearTimeout(timer);if(t==='Q')start();else{render();draw()}}
+function pickS(s,go){sel=s;shown.add(s);if(tab==='P')tab='E';if(mob&&go&&sheet==='high')sheet='mid';render();if(go||mob)see(s,go&&!line?.12:0);const o=document.querySelector('ol .on');o&&!go&&!mob&&o.scrollIntoView({block:'nearest'});draw()}
+function setLine(id){line=id;$('body').scrollTop=0;sel=null;shown.clear();found.clear();given=false;last=[];if(tab==='P')tab='E';if(mob){render();if(tab==='E')fit();return}fit();if(tab==='Q')start();else render()}
+function setTab(t){tab=t;$('body').scrollTop=0;clearTimeout(timer);if(mob){playing=false;q=null;render();if(t==='E'&&!touched)fit();else draw();return}if(t==='Q')start();else{render();draw()}}
 $('tabE').onclick=()=>setTab('E');$('tabQ').onclick=()=>setTab('Q');$('tabP').onclick=()=>setTab('P');
 const list=(l,f)=>l.segs.map(([t,a])=>(t?`<div class="seg">${esc(t)}</div>`:'')+`<ol style="--c:${l.c}">`+a.map(s=>`<li><button data-s="${s}" class="${s===sel&&tab==='E'?'on':''}">${f(s)}<span class="row">${badges(s,l.id)}</span></button></li>`).join('')+'</ol>').join('');
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/\bst\b/g,'saint').replace(/\bste\b/g,'sainte').replace(/[^a-z0-9]+/g,' ').trim();
@@ -132,6 +177,7 @@ function render(){
  $('lines').innerHTML=`<button class="b all" data-l="" aria-pressed="${!line}">Toutes</button>`+L.map(l=>badge(l,0,`data-l="${l.id}" aria-label="Ligne ${l.id}" aria-pressed="${l.id===line}"`)).join('');
  $('lines').querySelectorAll('button').forEach(b=>b.onclick=()=>setLine(b.dataset.l||null));
  const B=$('body'),l=by[line];
+ $('grab').innerHTML=(sel!=null?`<span class="t">${esc(S[sel].n)}<small>${place(S[sel])}</small></span><span class="row">${badges(sel)}</span>`:l?`${badge(l,1)}<span class="t">Ligne ${l.id}<small>${stops(line).length} stations</small></span>`:`<span class="t">Tout le réseau<small>Choisir une ligne ou une station</small></span>`)+'<svg class="ch" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>';
  if(tab==='E'){const y=B.scrollTop,st=sel!=null?`<div class="card"><b>${esc(S[sel].n)}</b><div class="row">${badges(sel)}<span class="soft">${place(S[sel])}</span></div></div>`:'';
   if(l){const e=[...new Set(l.routes.map(r=>S[r.at(-1)].n))];B.innerHTML=`<h2>Ligne ${l.id}</h2><p class="soft">Terminus : ${esc(e.join(', '))}. ${stops(line).length} stations</p><label class="ck"><input type="checkbox" id="hide" ${hide?'checked':''}>Cacher les noms (clique pour révéler)</label>${st}`+list(l,s=>hide&&!shown.has(s)?'<span class="n hid">…</span>':`<span class="n">${esc(S[s].n)}</span>`);
    $('hide').onchange=e=>{hide=e.target.checked;shown.clear();sel=null;render();draw()}}
@@ -141,21 +187,41 @@ function render(){
  else if(tab==='P'){B.innerHTML=`<h2>${pct(null)} % du réseau maîtrisé</h2><p class="soft">Une station est acquise après deux bonnes réponses d’affilée, à la fois pour son emplacement et pour son nom.</p>`+L.map(l=>`<button class="pr" data-l="${l.id}">${badge(l,1)}<span class="bar"><i style="width:${pct(l.id)}%;--c:${l.c}"></i></span><span>${pct(l.id)} %</span></button>`).join('')+'<button class="act sec" id="rz">Remettre à zéro</button>';
   B.querySelectorAll('.pr').forEach(b=>b.onclick=()=>{tab='Q';setLine(b.dataset.l)});
   $('rz').onclick=e=>{if(e.target.dataset.y){mem={};save();render()}else{e.target.dataset.y=1;e.target.textContent='Confirmer : tout effacer'}}}
- else quiz()}
+ else quiz();layout()}
 const bind=()=>$('body').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>pickS(+b.dataset.s,1));
 
 /* ---------- quiz ---------- */
 const M={where:'Où est-elle ?',name:'Quel est son nom ?',next:'La station d’après ?',recite:'Réciter la ligne'};
 const rnd=a=>a[Math.random()*a.length|0],shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const G={where:['La placer sur la carte','<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>'],name:['La reconnaître parmi quatre noms','<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 115 0c0 1.700-2.500 2-2.500 4M12 17v.01"/>'],next:['Suivre l’ordre de la ligne','<path d="M4 12h15M13 6l6 6-6 6"/>'],recite:['Retrouver toutes les stations de mémoire','<path d="M4 6h16M4 12h16M4 18h9"/>']};
+const icon=d=>`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const title=m=>m==='recite'&&!line?'Réciter le réseau':M[m];
+function play(m,redo){mode=m;playing=true;const n=m==='next'&&line?new Set(by[line].routes.flatMap(r=>r.slice(1))).size:stops(line).length;round=m==='recite'?null:{n:redo?redo.length:Math.min(10,n),miss:[],redo:redo&&shuf(redo)};start();if(m==='recite')$('say').focus({preventScroll:true});fit();if(q&&m!=='where')see(m==='name'?q.s:q.from,line?0:.06)}
+function choice(){$('body').innerHTML=Object.keys(M).map(m=>`<button class="game" data-g="${m}">${icon(G[m][1])}<span>${title(m)}<small>${G[m][0]}</small></span></button>`).join('')+`<p class="soft">${line?'Ligne '+line:'Tout le réseau'}. Une partie dure ${Math.min(10,stops(line).length)} questions, sauf pour réciter.</p>`;$('body').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>play(b.dataset.g))}
+function finish(){const m=round.miss;$('body').innerHTML=`<div class="end"><div class="big">${good} sur ${tot}</div><p>${good===tot?'Sans faute, bravo !':good>=tot*.7?'Bien joué !':'Continue, les stations ratées reviendront plus souvent.'}</p>${m.length?`<button class="act" id="redo">Rejouer mes erreurs</button>`:''}<button class="act ${m.length?'sec':''}" id="again">Nouvelle partie</button><button class="act sec" id="other">Choisir un autre jeu</button>${m.length?`<p class="seg">À revoir</p><ul>${m.map(x=>`<li><b>${esc(S[x.s].n)}</b>${badges(x.s)}</li>`).join('')}</ul>`:''}</div>`;
+ if(m.length)$('redo').onclick=()=>play(mode,m);$('again').onclick=()=>play(mode);$('other').onclick=()=>setTab('Q')}
+$('quit').onclick=()=>{touched=false;setTab('Q')};
 function start(){clearTimeout(timer);good=tot=run=0;found.clear();given=false;last=[];ask()}
 function choose(pool,f){let p=pool.filter(s=>!last.includes(f(s)));if(!p.length)p=pool;const w=p.map(s=>{const v=mem[key(mode,f(s),s.l)];return v===undefined?1:v===0?3:v>1?.15:.8});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<p.length;i++)if((r-=w[i])<=0)return p[i];return p.at(-1)}
-function ask(){clearTimeout(timer);q=null;if(mode==='recite'){render();draw();return}
- if(mode==='next'){const pool=(line?[by[line]]:L).flatMap(l=>l.routes.flatMap(r=>r.slice(1).map((s,i)=>({l:l.id,s,from:r[i],to:r.at(-1),r}))));const c=choose(pool,x=>x.s);q={...c,opts:near(c.s,c.r.filter(x=>x!==c.from),c.from)}}
- else{const s=choose(stops(line),x=>x);q={s,opts:mode==='name'?near(s,stops(line)):null}}
- last=[...last,q.s].slice(-Math.min(4,stops(line).length-2));render();if(mode==='where')draw();else see(mode==='name'?q.s:q.from,line?0:.06)}
+function ask(){clearTimeout(timer);q=null;const R0=mob?round:null;if(R0&&tot>=R0.n){R0.over=1;render();fit();return}if(mode==='recite'){render();draw();return}
+ if(mode==='next'){const pool=(line?[by[line]]:L).flatMap(l=>l.routes.flatMap(r=>r.slice(1).map((s,i)=>({l:l.id,s,from:r[i],to:r.at(-1),r}))));const c=R0?.redo?R0.redo[tot]:choose(pool,x=>x.s);q={l:c.l,s:c.s,from:c.from,to:c.to,r:c.r,opts:near(c.s,c.r.filter(x=>x!==c.from),c.from)}}
+ else{const s=R0?.redo?R0.redo[tot].s:choose(stops(line),x=>x);q={s,opts:mode==='name'?near(s,stops(line)):null}}
+ last=[...last,q.s].slice(-(R0?R0.n:Math.min(4,stops(line).length-2)));render();if(mode==='where')draw();else see(mode==='name'?q.s:q.from,line?0:.06)}
 function near(s,pool){const p=S[s].p;return shuf([s,...shuf(pool.filter(x=>x!==s).sort((a,b)=>Math.hypot(S[a].p[0]-p[0],S[a].p[1]-p[1])-Math.hypot(S[b].p[0]-p[0],S[b].p[1]-p[1])).slice(0,6)).slice(0,3)])}
-function answer(s){if(!q||q.done)return;q.done=1;q.pick=s;tot++;const ok=s===q.s,K=key(mode,q.s,q.l);mem[K]=ok?(mem[K]||0)+1:0;ok?(good++,run++):run=0;save();render();if(!ok||mode==='next')see(q.s);draw();if(ok)timer=setTimeout(ask,1300);else $('nx').focus()}
-function quiz(){const B=$('body'),l=by[line];let h='<div class="modes">'+Object.entries(M).map(([m,t])=>`<button data-m="${m}" aria-pressed="${m===mode}">${m==='recite'&&!line?'Réciter le réseau':t}</button>`).join('')+'</div>';
+function answer(s){if(!q||q.done)return;q.done=1;q.pick=s;tot++;const ok=s===q.s,K=key(mode,q.s,q.l);mem[K]=ok?(mem[K]||0)+1:0;ok?(good++,run++):(run=0,mob&&round?.miss.push(q));save();render();if(!ok||mode==='next')see(q.s);draw();if(ok)timer=setTimeout(ask,1300);else $('nx').focus()}
+function phoneQuiz(){const B=$('body'),l=by[line],a=stops(line);
+ if(!playing)return choice();
+ const p=round?tot/round.n:found.size/a.length;$('bl').innerHTML=l?badge(l,1):'';$('bp').style.width=100*p+'%';$('bn').textContent=round?`${Math.min(round.n,tot+(q&&!q.done?1:0))}/${round.n}`:`${found.size}/${a.length}`;
+ if(round?.over)return finish();
+ if(mode==='recite'){const all=found.size===a.length;B.innerHTML=`<form id="f"><input type="text" id="say" placeholder="Nom d’une station" aria-label="Nom d’une station" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" ${given?'disabled':''}></form><p id="fb" role="status"></p><button class="act sec" id="gv">${given||all?'Recommencer':'Voir les réponses'}</button>`;
+  $('f').onsubmit=e=>{e.preventDefault();say($('say').value)};$('gv').onclick=()=>{if(given||all){found.clear();given=false}else given=true;render();fit()};return}
+ if(!q)return;const done=q.done,ok=q.pick===q.s,n=esc(S[q.s].n);
+ B.innerHTML=(mode==='where'?`<p class="q">Touche cette station sur la carte</p><div class="plate">${n}</div>`:mode==='name'?'<p class="q">Quel est le nom de cette station ?</p>':`<p class="q">${l?'':badge(by[q.l],1)+' '}Direction ${esc(S[q.to].n)}. Après cette station ?</p><div class="plate">${esc(S[q.from].n)}</div>`)
+  +(q.opts?'<div class="opts">'+q.opts.map(s=>`<button data-o="${s}" ${done?'disabled':''} class="${done?s===q.s?'good':s===q.pick?'bad':'':''}">${esc(S[s].n)}</button>`).join('')+'</div>':'')
+  +`<p id="fb" role="status" class="${done?ok?'good':'bad':''}">${done?ok?'Bravo !':mode==='where'?`Non, là c’est ${esc(S[q.pick].n)}.`:`Non, c’était ${n}.`:''}</p>`
+  +(done?`<button class="act" id="nx">${tot>=round.n?'Voir mon score':'Suivante'}</button>`:'<button class="act sec" id="sk">Je ne sais pas</button>');
+ B.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(+b.dataset.o));if(done)$('nx').onclick=ask;else $('sk').onclick=skip}
+function quiz(){if(mob)return phoneQuiz();const B=$('body'),l=by[line];let h='<div class="modes">'+Object.entries(M).map(([m,t])=>`<button data-m="${m}" aria-pressed="${m===mode}">${m==='recite'&&!line?'Réciter le réseau':t}</button>`).join('')+'</div>';
  if(mode==='recite'){const a=stops(line);h+=`<h2>${found.size} sur ${a.length} stations</h2><div class="bar"><i style="width:${100*found.size/a.length}%;${l?'--c:'+l.c:''}"></i></div><form id="f"><input type="text" id="say" placeholder="Nom d’une station, puis Entrée" aria-label="Nom d’une station" autocomplete="off" autocorrect="off" spellcheck="false" ${given?'disabled':''}></form><p id="fb" role="status"></p><button class="act sec" id="gv">${given||found.size===a.length?'Recommencer':'Voir les réponses'}</button>`+(l?list(l,s=>found.has(s)?`<span class="n">${esc(S[s].n)}</span>`:given?`<span class="n miss">${esc(S[s].n)}</span>`:'<span class="n hid">…</span>'):'');
   const y=B.scrollTop;B.innerHTML=h;B.scrollTop=y;$('f').onsubmit=e=>{e.preventDefault();say($('say').value)};$('gv').onclick=()=>{if(given||found.size===a.length){found.clear();given=false}else given=true;render();draw()}}
  else if(q){const done=q.done,ok=q.pick===q.s,n=esc(S[q.s].n);
@@ -167,7 +233,7 @@ function quiz(){const B=$('body'),l=by[line];let h='<div class="modes">'+Object.
   h+=`<div class="score"><span>${good} sur ${tot} juste${good>1?'s':''}</span><span>${run>1?run+' d’affilée':''}</span></div>`;B.innerHTML=h;
   B.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(+b.dataset.o));if(done)$('nx').onclick=ask;else $('sk').onclick=skip}
  B.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;start();if(mode==='recite')$('say').focus()})}
-function skip(){if(!q||q.done)return;q.done=1;q.pick=q.s;tot++;run=0;mem[key(mode,q.s,q.l)]=0;save();render();$('fb').className='';$('fb').textContent=`C’est ${S[q.s].n}.`;see(q.s);$('nx').focus()}
+function skip(){if(!q||q.done)return;q.done=1;q.pick=q.s;tot++;run=0;mob&&round?.miss.push(q);mem[key(mode,q.s,q.l)]=0;save();render();$('fb').className='';$('fb').textContent=`C’est ${S[q.s].n}.`;see(q.s);$('nx').focus()}
 function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(r[j]+1,n[j-1]+1,r[j-1]+(a[i-1]!==b[j-1]));r=n}return r.at(-1)}
 function say(v){v=norm(v);if(!v)return;const a=stops(line),one=f=>{const r=a.filter(f);return r.length===1?r[0]:null};
  const parts=s=>S[s].n.split(/ – /).map(norm);
@@ -176,7 +242,14 @@ function say(v){v=norm(v);if(!v)return;const a=stops(line),one=f=>{const r=a.fil
  if(s==null)t=many?'Plusieurs stations commencent ainsi : précise le nom complet.':line?'Pas sur cette ligne.':'Station inconnue.';else if(found.has(s)){t='Déjà trouvée.';c=''}else{found.add(s);t=S[s].n+' : trouvée !';c='good'}
  render();$('fb').textContent=found.size===a.length?'Toutes trouvées, bravo !':t;$('fb').className=c;$('say').focus();if(s==null)$('say').value=v;draw()}
 addEventListener('keydown',e=>{if(tab!=='Q'||!q||e.target.matches('input')||e.metaKey||e.ctrlKey)return;const i=+e.key-1;if(q.opts&&!q.done&&i>=0&&i<4){e.preventDefault();answer(q.opts[i])}else if(e.key==='Enter'&&q.done&&e.target===document.body)ask()});
-const ro=new ResizeObserver(()=>{const r=$('map').getBoundingClientRect(),d=devicePixelRatio||1,first=!W;const ow=W,oh=H;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;if(first)fit();else{ox+=(W-ow)/2;oy+=(H-oh)/2;}paint()});
+const ro=new ResizeObserver(()=>{const r=$('map').getBoundingClientRect(),d=devicePixelRatio||1,first=!W;const ow=W,oh=H;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;if(mob)layout();if(first||mob&&!touched)fit();else{ox+=(W-ow)/2;oy+=(H-oh)/2;}paint()});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+{const g=$('grab'),P=$('panel');let y0=null,h0,mv,t0;const up=e=>{if(y0==null)return;const dy=y0-e.clientY,v=dy/Math.max(1,e.timeStamp-t0);y0=null;P.classList.remove('drag');
+  if(mv<6)return snap(sheet==='low'?'mid':sheet==='mid'?'low':'mid');
+  const L=['low','mid','high'],h=h0+dy,aim=h+v*160;snap(L.reduce((a,b)=>Math.abs(sheetH(b)-aim)<Math.abs(sheetH(a)-aim)?b:a))};
+ g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);y0=e.clientY;h0=P.offsetHeight;mv=0;t0=e.timeStamp;P.classList.add('drag')};
+ g.onpointermove=e=>{if(y0==null)return;const d=y0-e.clientY;mv=Math.max(mv,Math.abs(d));if(mv>=6)P.style.setProperty('--sh',Math.max(72,Math.min(sheetH('high'),h0+d))+'px')};
+ g.onpointerup=up;g.onpointercancel=up;g.onclick=e=>{if(!e.detail)snap(sheet==='low'?'mid':'low')}}
+mq.onchange=()=>{mob=mq.matches;clearTimeout(timer);playing=false;round=null;if(tab==='Q'&&!mob)start();else render();fit()};
 theme();render();ro.observe($('map'));matchMedia('(prefers-color-scheme:dark)').onchange=theme;document.fonts?.ready.then(draw);
 }</script></body></html>
