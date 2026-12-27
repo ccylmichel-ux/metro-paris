@@ -102,7 +102,7 @@ let mem={};try{mem=JSON.parse(localStorage.getItem('metro-paris'))||{}}catch{}
 const save=()=>{try{localStorage.setItem('metro-paris',JSON.stringify(mem))}catch{}};
 const key=(m,s,l)=>m+':'+(m==='next'?l+':':'')+S[s].n;
 const pct=id=>{const a=stops(id);return Math.round(100*a.reduce((t,s)=>t+(mem[key('where',s)]>1)+(mem[key('name',s)]>1),0)/(2*a.length))};
-let tab='E',line=null,sel=null,hide=false,shown=new Set(),mode='where',q=null,good=0,tot=0,run=0,timer=0,last=[],found=new Set(),given=false,hover=null;
+let tab='E',line=null,sel=null,hide=false,shown=new Set(),mode='where',q=null,good=0,tot=0,run=0,last=[],found=new Set(),given=false,hover=null;
 // Téléphone : panneau à trois hauteurs, et parties courtes en plein écran
 const mq=matchMedia('(max-width:760px)');let mob=mq.matches,playing=false,sheet='low',ins={t:0,b:0},touched=false,round=null;
 const sheetH=s=>s==='low'?72:s==='mid'?Math.round(innerHeight*.48):innerHeight-$('panel').parentNode.querySelector('header').offsetHeight-Math.max(40,innerHeight*.07);
@@ -168,7 +168,7 @@ $('zi').onclick=()=>zoom(1.5);$('zo').onclick=()=>zoom(1/1.5);$('zf').onclick=fi
 /* ---------- panneau ---------- */
 function pickS(s,go){sel=s;shown.add(s);if(tab==='P')tab='E';if(mob&&go&&sheet==='high')sheet='mid';render();if(go||mob)see(s,go&&!line?.12:0);const o=document.querySelector('ol .on');o&&!go&&!mob&&o.scrollIntoView({block:'nearest'});draw()}
 function setLine(id){line=id;$('body').scrollTop=0;sel=null;shown.clear();found.clear();given=false;last=[];if(tab==='P')tab='E';if(mob){render();if(tab==='E')fit();return}fit();if(tab==='Q')start();else render()}
-function setTab(t){tab=t;$('body').scrollTop=0;clearTimeout(timer);if(mob){playing=false;q=null;render();if(t==='E'&&!touched)fit();else draw();return}if(t==='Q')start();else{render();draw()}}
+function setTab(t){tab=t;$('body').scrollTop=0;if(mob){playing=false;q=null;render();if(t==='E'&&!touched)fit();else draw();return}if(t==='Q')start();else{render();draw()}}
 $('tabE').onclick=()=>setTab('E');$('tabQ').onclick=()=>setTab('Q');$('tabP').onclick=()=>setTab('P');
 const list=(l,f)=>l.segs.map(([t,a])=>(t?`<div class="seg">${esc(t)}</div>`:'')+`<ol style="--c:${l.c}">`+a.map(s=>`<li><button data-s="${s}" class="${s===sel&&tab==='E'?'on':''}">${f(s)}<span class="row">${badges(s,l.id)}</span></button></li>`).join('')+'</ol>').join('');
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/\bst\b/g,'saint').replace(/\bste\b/g,'sainte').replace(/[^a-z0-9]+/g,' ').trim();
@@ -201,14 +201,14 @@ function choice(){$('body').innerHTML=Object.keys(M).map(m=>`<button class="game
 function finish(){const m=round.miss;$('body').innerHTML=`<div class="end"><div class="big">${good} sur ${tot}</div><p>${good===tot?'Sans faute, bravo !':good>=tot*.7?'Bien joué !':'Continue, les stations ratées reviendront plus souvent.'}</p>${m.length?`<button class="act" id="redo">Rejouer mes erreurs</button>`:''}<button class="act ${m.length?'sec':''}" id="again">Nouvelle partie</button><button class="act sec" id="other">Choisir un autre jeu</button>${m.length?`<p class="seg">À revoir</p><ul>${m.map(x=>`<li><b>${esc(S[x.s].n)}</b>${badges(x.s)}</li>`).join('')}</ul>`:''}</div>`;
  if(m.length)$('redo').onclick=()=>play(mode,m);$('again').onclick=()=>play(mode);$('other').onclick=()=>setTab('Q')}
 $('quit').onclick=()=>{touched=false;setTab('Q')};
-function start(){clearTimeout(timer);good=tot=run=0;found.clear();given=false;last=[];ask()}
+function start(){good=tot=run=0;found.clear();given=false;last=[];ask()}
 function choose(pool,f){let p=pool.filter(s=>!last.includes(f(s)));if(!p.length)p=pool;const w=p.map(s=>{const v=mem[key(mode,f(s),s.l)];return v===undefined?1:v===0?3:v>1?.15:.8});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<p.length;i++)if((r-=w[i])<=0)return p[i];return p.at(-1)}
-function ask(){clearTimeout(timer);q=null;const R0=mob?round:null;if(R0&&tot>=R0.n){R0.over=1;render();fit();return}if(mode==='recite'){render();draw();return}
+function ask(){q=null;const R0=mob?round:null;if(R0&&tot>=R0.n){R0.over=1;render();fit();return}if(mode==='recite'){render();draw();return}
  if(mode==='next'){const pool=(line?[by[line]]:L).flatMap(l=>l.routes.flatMap(r=>r.slice(1).map((s,i)=>({l:l.id,s,from:r[i],to:r.at(-1),r}))));const c=R0?.redo?R0.redo[tot]:choose(pool,x=>x.s);q={l:c.l,s:c.s,from:c.from,to:c.to,r:c.r,opts:near(c.s,c.r.filter(x=>x!==c.from),c.from)}}
  else{const s=R0?.redo?R0.redo[tot].s:choose(stops(line),x=>x);q={s,opts:mode==='name'?near(s,stops(line)):null}}
  last=[...last,q.s].slice(-(R0?R0.n:Math.min(4,stops(line).length-2)));render();if(mode==='where')draw();else see(mode==='name'?q.s:q.from,line?0:.06)}
 function near(s,pool){const p=S[s].p;return shuf([s,...shuf(pool.filter(x=>x!==s).sort((a,b)=>Math.hypot(S[a].p[0]-p[0],S[a].p[1]-p[1])-Math.hypot(S[b].p[0]-p[0],S[b].p[1]-p[1])).slice(0,6)).slice(0,3)])}
-function answer(s){if(!q||q.done)return;q.done=1;q.pick=s;tot++;const ok=s===q.s,K=key(mode,q.s,q.l);mem[K]=ok?(mem[K]||0)+1:0;ok?(good++,run++):(run=0,mob&&round?.miss.push(q));save();render();if(!ok||mode==='next')see(q.s);draw();if(ok)timer=setTimeout(ask,1300);else $('nx').focus()}
+function answer(s){if(!q||q.done)return;q.done=1;q.pick=s;tot++;const ok=s===q.s,K=key(mode,q.s,q.l);mem[K]=ok?(mem[K]||0)+1:0;ok?(good++,run++):(run=0,mob&&round?.miss.push(q));save();render();if(!ok||mode==='next')see(q.s);draw();$('nx').focus()}
 function phoneQuiz(){const B=$('body'),l=by[line],a=stops(line);
  if(!playing)return choice();
  const p=round?tot/round.n:found.size/a.length;$('bl').innerHTML=l?badge(l,1):'';$('bp').style.width=100*p+'%';$('bn').textContent=round?`${Math.min(round.n,tot+(q&&!q.done?1:0))}/${round.n}`:`${found.size}/${a.length}`;
@@ -250,6 +250,6 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.s
  g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);y0=e.clientY;h0=P.offsetHeight;mv=0;t0=e.timeStamp;P.classList.add('drag')};
  g.onpointermove=e=>{if(y0==null)return;const d=y0-e.clientY;mv=Math.max(mv,Math.abs(d));if(mv>=6)P.style.setProperty('--sh',Math.max(72,Math.min(sheetH('high'),h0+d))+'px')};
  g.onpointerup=up;g.onpointercancel=up;g.onclick=e=>{if(!e.detail)snap(sheet==='low'?'mid':'low')}}
-mq.onchange=()=>{mob=mq.matches;clearTimeout(timer);playing=false;round=null;if(tab==='Q'&&!mob)start();else render();fit()};
+mq.onchange=()=>{mob=mq.matches;playing=false;round=null;if(tab==='Q'&&!mob)start();else render();fit()};
 theme();render();ro.observe($('map'));matchMedia('(prefers-color-scheme:dark)').onchange=theme;document.fonts?.ready.then(draw);
 }</script></body></html>
